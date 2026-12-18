@@ -18,8 +18,8 @@ SortBy              = "default"
     lastUpdated = ":date_full"
 
 [sidebar]
-    emoji    = "🍥"
-    subtitle = "Lorem ipsum dolor sit amet, consectetur adipiscing elit."
+    emoji    = "🫩"
+    subtitle = "HackTheBox player | CPTS | CWES | CJCA | CRTA"
     avatar   = "img/avatar.png"
 
 [article]
