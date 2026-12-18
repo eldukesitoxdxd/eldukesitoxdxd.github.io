@@ -1,3 +1,7 @@
 /*
     You can add your own custom styles here.
 */
+
+.article-page .main-article .article-footer:not(:has(*)) {
+    display: none;
+}

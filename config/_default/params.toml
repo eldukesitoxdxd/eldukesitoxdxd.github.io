@@ -19,7 +19,7 @@ SortBy              = "default"
 
 [sidebar]
     emoji    = "🫩"
-    subtitle = "HackTheBox player | CPTS | CWES | CJCA | CRTA"
+    subtitle = "HackTheBox player | CPTS | CWES | CJCA | CRTA | UPC student"
     avatar   = "img/avatar.png"
 
 [article]
