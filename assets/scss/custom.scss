@@ -5,3 +5,7 @@
 .article-page .main-article .article-footer:not(:has(*)) {
     display: none;
 }
+
+.article-content .highlight + .highlight {
+    margin-top: 20px;
+}
