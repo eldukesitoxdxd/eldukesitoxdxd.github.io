@@ -634,3 +634,149 @@ UPDATE users SET email = 'eldukesitoxdxd@gmail.com' WHERE user_id = 1;
 -- Deletes the trigger named "tg_email"
 DROP TRIGGER tg_email;
 ```
+> [!NOTE]
+> A trigger runs automatically when an `INSERT`, `UPDATE` or `DELETE` happens on a table. `BEFORE` runs before the change, `AFTER` runs once it is done. Inside the trigger, `OLD` holds the previous values and `NEW` the new ones.
+
+## VIEWS
+
+```sql
+-- Creates a view named "v_adult_users" with the name and age of users aged 18 or older
+CREATE VIEW v_adult_users AS
+SELECT name, age
+FROM users
+WHERE age >= 18;
+
+-- Queries the view as if it were a table
+SELECT * FROM v_adult_users;
+
+-- Deletes the view named "v_adult_users"
+DROP VIEW v_adult_users;
+```
+
+> [!NOTE]
+> A view is a saved query that behaves like a virtual table. It stores no data of its own: every time you query it, it runs the underlying `SELECT` again.
+
+## STORED PROCEDURES
+
+```sql
+-- Creates a stored procedure named "p_all_users" that returns all data from "users"
+DELIMITER //
+CREATE PROCEDURE p_all_users()
+BEGIN
+	SELECT * FROM users;
+END//
+DELIMITER ;
+
+-- Calls the stored procedure "p_all_users"
+CALL p_all_users();
+
+-- Creates a stored procedure named "p_age_users" that receives an age as a parameter
+DELIMITER //
+CREATE PROCEDURE p_age_users(IN age_param int)
+BEGIN
+	SELECT * FROM users WHERE age = age_param;
+END//
+DELIMITER ;
+
+-- Calls "p_age_users" with the value 30
+CALL p_age_users(30);
+
+-- Deletes the stored procedures
+DROP PROCEDURE p_all_users;
+DROP PROCEDURE p_age_users;
+```
+
+> [!TIP]
+> Parameters can be `IN` (input), `OUT` (output) or `INOUT` (both). Stored procedures let you reuse logic and keep it inside the database.
+
+## TRANSACTIONS
+
+```sql
+-- Starts a new transaction. From here on, every change is temporary
+-- and only visible inside this transaction
+START TRANSACTION;
+
+UPDATE users SET age = 30 WHERE user_id = 1;
+UPDATE users SET age = 25 WHERE user_id = 2;
+
+-- Ends the transaction successfully: all changes become permanent and visible
+COMMIT;
+```
+
+```sql
+START TRANSACTION;
+
+DELETE FROM users WHERE user_id = 3;
+
+-- Undoes every change made in the transaction, returning the database
+-- to the state it was in before the transaction started
+ROLLBACK;
+```
+
+> [!NOTE]
+> Transactions follow the **ACID** properties: **A**tomicity (all or nothing), **C**onsistency, **I**solation and **D**urability. A classic example is a bank transfer: the money must leave one account and arrive in the other, or neither change should happen.
+
+## CONNECTORS (Python)
+
+Applications connect to MySQL through a connector. With Python, the official one is `mysql-connector-python`:
+
+```bash
+pip install mysql-connector-python
+```
+
+```python
+import mysql.connector
+
+
+def print_user(user):
+    # Connection settings (use your own values; never publish real credentials)
+    config = {
+        "host": "127.0.0.1",
+        "port": "3306",
+        "database": "hello_mysql",
+        "user": "root",
+        "password": "YOUR_PASSWORD"
+    }
+
+    connection = mysql.connector.connect(**config)
+    cursor = connection.cursor()
+
+    # Parameterized query: the value is sent separately from the SQL
+    query = "SELECT * FROM users WHERE name = %s;"
+    cursor.execute(query, (user,))
+    result = cursor.fetchall()
+
+    for row in result:
+        print(row)
+
+    cursor.close()
+    connection.close()
+
+
+print_user("Carlos")
+```
+
+### SQL Injection
+
+If the query is built by concatenating user input, an attacker can inject their own SQL:
+
+```python
+# VULNERABLE: the input becomes part of the SQL statement
+query = "SELECT * FROM users WHERE name = '" + user + "';"
+cursor.execute(query)
+```
+
+With an input like this, the attacker closes the string and runs a second statement:
+
+```python
+print_user("'; UPDATE users SET age = '15' WHERE user_id = 1; -- ")
+```
+
+```python
+# SAFE: parameterized query, the input is always treated as data
+query = "SELECT * FROM users WHERE name = %s;"
+cursor.execute(query, (user,))
+```
+
+> [!WARNING]
+> Never build SQL queries by concatenating user input. Always use **parameterized queries** (also called prepared statements): the connector escapes the value, so the input can never change the structure of the query.
